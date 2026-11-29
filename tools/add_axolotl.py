@@ -1,4 +1,4 @@
-"""Add the axolotl (sea) to src/creature-pals.html: the manta's reef scene with sea/axolotl.js as the friend."""
+"""Add the axolotl to src/creature-pals.html: the manta's underwater scene, turned into a freshwater pond by sea/axolotl.js."""
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 p = R / "src" / "creature-pals.html"; C = p.read_text(encoding="utf-8")
@@ -10,7 +10,12 @@ manta = C.split("function manta() {\n", 1)[1].split("// ---- the manta ray", 1)[
 fn = "function axolotl() {\n" + manta + (R / "sea" / "axolotl.js").read_text(encoding="utf-8") + "}\n"
 rep('["fish", "Fish"], ', '["fish", "Fish"], ["axolotl", "Axolotl"], ')
 rep("body.whale, body.cow, body.fish { --pressed-ink", "body.whale, body.cow, body.fish, body.axolotl { --pressed-ink")
-rep("body.octopus, body.lobster, body.manta, body.crab, body.whale, body.fish {", "body.octopus, body.lobster, body.manta, body.crab, body.whale, body.fish, body.axolotl {")
+rep("body.octopus, body.lobster, body.manta, body.crab, body.whale, body.fish {", """body.axolotl {        /* a freshwater pond, not the sea */
+  --sky-top: #1d4f3f; --sky-bot: #7fbf8c; --accent: #e8467c; --ink: #12301f; --ink-soft: #2d4d38; --say: #effff2;
+  --chip: rgba(255,255,255,.72); --title: #ffffff; --title-shadow: rgba(10,45,30,.45); --swatch-ring: rgba(255,255,255,.9);
+  color-scheme: light;
+}
+body.octopus, body.lobster, body.manta, body.crab, body.whale, body.fish {""")
 btns = [("swim", "Swim"), ("gills", "Wiggle gills"), ("walk", "Walk"), ("bubbles", "Blow bubbles"), ("name", "Name me")]
 rows = "\n".join(f'    <button id="x-b-{k}">{lab}</button>' for k, lab in btns)
 rep('<div class="panel" id="panel-manta" hidden>', f'<div class="panel" id="panel-axolotl" hidden>\n  <div class="row">\n{rows}\n  </div>\n'

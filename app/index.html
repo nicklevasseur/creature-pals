@@ -61,7 +61,12 @@ body.pigeon {
   --chip: rgba(255,255,255,.66); --title: #ffffff; --title-shadow: rgba(40,60,90,.4); --swatch-ring: rgba(255,255,255,.9);
   color-scheme: light;
 }
-body.octopus, body.lobster, body.manta, body.crab, body.whale, body.fish, body.axolotl {
+body.axolotl {        /* a freshwater pond, not the sea */
+  --sky-top: #1d4f3f; --sky-bot: #7fbf8c; --accent: #e8467c; --ink: #12301f; --ink-soft: #2d4d38; --say: #effff2;
+  --chip: rgba(255,255,255,.72); --title: #ffffff; --title-shadow: rgba(10,45,30,.45); --swatch-ring: rgba(255,255,255,.9);
+  color-scheme: light;
+}
+body.octopus, body.lobster, body.manta, body.crab, body.whale, body.fish {
   --sky-top: #0f4c75; --sky-bot: #3fb3c4; --accent: #d9532b; --ink: #0b2e40; --ink-soft: #24475a; --say: #e8fbff;
   --chip: rgba(255,255,255,.72); --title: #ffffff; --title-shadow: rgba(5,40,60,.45); --swatch-ring: rgba(255,255,255,.9);
   color-scheme: light;
@@ -3401,6 +3406,25 @@ const eyeWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.
 const shine = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const blush = new THREE.MeshStandardMaterial({ color: 0xff6f8f, roughness: 1, transparent: true, opacity: 0.55 });
 const smileGeo = new THREE.TorusGeometry(0.07, 0.014, 8, 20, Math.PI);
+
+// ---- the pond: axolotls live only in fresh water (the lake and canals of Xochimilco, Mexico City), so the reef becomes a
+// muddy pond bottom: no coral or starfish, mossy stones, pond weed, reeds, lily pads overhead and a little minnow
+sand.material.color.setHex(0x8f7d55); stoneMat.color.setHex(0x6c7a58); weedMat.color.setHex(0x4f8f3e);
+scene.remove(star); fishMat.color.setHex(0x9aa58c);
+scene.children.filter(o => o.isGroup && [[-1.7, -1.4], [1.6, -1.9], [-3.0, 0.9]].some(([x, z]) => o.position.x === x && o.position.z === z)).forEach(o => scene.remove(o));
+beams.forEach(b => b.material.color.setHex(0xe6ffcf));
+const reedMat = new THREE.MeshStandardMaterial({ color: 0x7a9a3c, roughness: 0.8 });
+for (const [x, z, h] of [[-3.2, -2.2, 3.6], [-2.9, -2.6, 3.0], [3.3, -2.0, 3.4], [3.0, -2.5, 2.8], [-3.6, 0.2, 3.2]]) {
+  part(new THREE.CylinderGeometry(0.035, 0.05, h, 6), reedMat, scene, x, h / 2, z).rotation.z = (x > 0 ? -1 : 1) * 0.06;
+}
+const padMat = new THREE.MeshStandardMaterial({ color: 0x5aa83f, roughness: 0.7, side: THREE.DoubleSide });
+for (const [x, z, r, a] of [[-1.6, -1.8, 0.55, 0.3], [1.4, -2.2, 0.45, 2.1], [2.6, 0.2, 0.5, 4.0], [-2.4, 0.6, 0.4, 5.2]]) {
+  const pad = part(new THREE.CircleGeometry(1, 28, a + 0.25, Math.PI * 2 - 0.5), padMat, scene, x, 3.6, z, r, r, 1); pad.rotation.x = -Math.PI / 2;
+}
+const lily = new THREE.Group(); lily.position.set(-1.45, 3.62, -1.7); scene.add(lily);
+const petal = new THREE.MeshStandardMaterial({ color: 0xffd3e6, roughness: 0.6 });
+for (let i = 0; i < 8; i++) { const p = part(ball, petal, lily, Math.cos(i / 8 * Math.PI * 2) * 0.1, 0.06, Math.sin(i / 8 * Math.PI * 2) * 0.1, 0.05, 0.03, 0.1); p.rotation.y = -i / 8 * Math.PI * 2; }
+part(ball, new THREE.MeshStandardMaterial({ color: 0xffd23f }), lily, 0, 0.09, 0, 0.04, 0.03, 0.04);
 
 // ---- the axolotl: a big round head with a wide smile, three frilly gills on each side, four stubby legs and a long flat tail fin
 const COLORS = { Pink: [0xf7b6c8, 0xe8467c, 0xfcd3de], Gold: [0xf6d36b, 0xf08a3c, 0xfbe6a6], Wild: [0x7d8c55, 0xb0607a, 0xa3b277],
