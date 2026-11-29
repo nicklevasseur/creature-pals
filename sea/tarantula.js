@@ -73,7 +73,7 @@ for (const [label, [c1, c2]] of Object.entries(COLORS)) {
   colorRow.append(b);
 }
 let act = null, actStart = 0, heading = 0, heading0 = 0;
-const DUR = { wave: 2.4, dance: 3.2, burrow: 4.0, jump: 1.6, hop: 1.1, shake: 0.9 };
+const DUR = { wave: 2.4, dance: 3.2, burrow: 6.2, jump: 1.6, hop: 1.1, shake: 0.9 };
 function start(name, line) { sfx(name); act = name; actStart = performance.now(); heading0 = heading; if (line) say(line); controls.autoRotate = false; }
 document.getElementById("b-wave").onclick = () => start("wave", "Hello hello! I'm soft and fuzzy!");
 document.getElementById("b-dance").onclick = () => start("dance", "Eight-leg tap dance!");
@@ -109,11 +109,20 @@ function frame() {
     waveFront = 1; pitch = -0.12; heading = camAngle();
   } else if (act === "dance") {   // eight legs tapping in a ripple, body bouncing
     heading = heading0; legSp = 16; legAmp = 0.45; y += Math.abs(Math.sin(a * 8)) * 0.12; roll = Math.sin(a * 4) * 0.12;
-  } else if (act === "burrow") {  // scurry to the burrow, sink in, peek out, come back
-    const go = a < 1.0 ? ease.inOut(a) : a < 3.0 ? 1 : 1 - ease.inOut((a - 3.0) / 1.0);
-    pos = home.clone().lerp(hole, go); heading = a < 1.0 || a > 3.0 ? Math.atan2(hole.x - home.x, hole.z - home.z) + (a > 3.0 ? Math.PI : 0) : camAngle();
-    sink = a > 1.0 && a < 3.0 ? Math.sin(clamp01((a - 1.0) / 2.0) * Math.PI) * 0.62 : 0; legSp = go > 0 && go < 1 ? 18 : 2; legAmp = go > 0 && go < 1 ? 0.35 : 0.05;
-    if (a > 1.9 && a < 1.95) say("Peekaboo!");
+  } else if (act === "burrow") {  // scurry to the burrow, climb all the way down inside, peek out, climb back out, scurry home
+    // (Nick, 2026-11-29: "going into the hole and coming back out"): 0-1.2 s walk over, 1.2-2.2 down out of sight,
+    // 2.2-3.4 hidden, 3.4-4.0 just the head peeks up, 4.0-4.3 ducks, 4.3-5.0 climbs out, 5.0-6.2 walks home
+    const go = a < 1.2 ? ease.inOut(a / 1.2) : a < 5.0 ? 1 : 1 - ease.inOut(clamp01((a - 5.0) / 1.2));
+    pos = home.clone().lerp(hole, go); heading = a < 1.2 || a > 5.0 ? Math.atan2(hole.x - home.x, hole.z - home.z) + (a > 5.0 ? Math.PI : 0) : camAngle();
+    const DEEP = 1.15, PEEK = 0.72;   // PEEK: only the top of the head and eyes show
+    sink = a < 1.2 ? 0 : a < 2.2 ? ease.inOut(a - 1.2) * DEEP : a < 3.4 ? DEEP : a < 4.0 ? lerp(DEEP, PEEK, ease.out((a - 3.4) / 0.6))
+      : a < 4.3 ? lerp(PEEK, 0.85, (a - 4.0) / 0.3) : a < 5.0 ? lerp(0.85, 0, ease.inOut((a - 4.3) / 0.7)) : 0;
+    pitch = a > 4.3 && a < 5.0 ? -0.35 * Math.sin((a - 4.3) / 0.7 * Math.PI) : a > 1.2 && a < 2.2 ? 0.3 * Math.sin((a - 1.2) * Math.PI) : 0;   // nose down going in, up climbing out
+    const moving = (go > 0 && go < 1) || (a > 1.2 && a < 2.2) || (a > 4.3 && a < 5.0);
+    legSp = moving ? 18 : 2; legAmp = moving ? 0.35 : 0.05;
+    if (a > 2.3 && a < 2.35) say("Where did I go?");
+    if (a > 3.6 && a < 3.65) say("Peekaboo!");
+    if (a > 5.0 && a < 5.05) say("Here I am!");
   } else if (act === "jump") {    // crouch, spring up and forward, land with a little bounce
     heading = heading0; const k = clamp01((a - 0.3) / 0.9);
     y += a < 0.3 ? -0.08 * ease.out(a / 0.3) : Math.sin(k * Math.PI) * 0.9; pitch = a > 0.3 && a < 1.2 ? -0.25 * Math.sin(k * Math.PI) : 0;
