@@ -3,3 +3,5 @@
 __pycache__/
 blender/*.blend1
 blender/*.blend
+voice-cache/
+look/
