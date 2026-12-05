@@ -284,6 +284,17 @@ button:active { transform: scale(.96); }
   <div class="row" id="fl-colors" aria-label="Color"></div>
   <div id="hint">Drag to spin me around. Tap me to say hi.</div>
 </div>
+<div class="panel" id="panel-owl" hidden>
+  <div class="row">
+    <button id="ow-b-hoot">Hoot</button>
+    <button id="ow-b-turn">Turn my head</button>
+    <button id="ow-b-fly">Fly</button>
+    <button id="ow-b-wink">Wink</button>
+    <button id="ow-b-name">Name me</button>
+  </div>
+  <div class="row" id="ow-colors" aria-label="Color"></div>
+  <div id="hint">Drag to spin me around. Tap me to say hi.</div>
+</div>
 <div class="panel" id="panel-whale" hidden>
   <div class="row">
     <button id="w-b-spout">Spout</button>
@@ -334,7 +345,7 @@ button:active { transform: scale(.96); }
 <script>
 // every friend, in menu order: [id, menu name, title]
 const FRIENDS = [["possum", "Possum"], ["giraffe", "Giraffe"], ["gorilla", "Gorilla"], ["otter", "Otter"], ["sloth", "Sloth"], ["monkey", "Monkey"],
-  ["chicken", "Chicken"], ["cow", "Cow"], ["pigeon", "Pigeon"], ["flamingo", "Flamingo"], ["tarantula", "Tarantula"],
+  ["chicken", "Chicken"], ["cow", "Cow"], ["pigeon", "Pigeon"], ["flamingo", "Flamingo"], ["owl", "Owl"], ["tarantula", "Tarantula"],
   ["octopus", "Octopus"], ["fish", "Fish"], ["axolotl", "Axolotl"], ["crab", "Crab"], ["lobster", "Lobster"], ["manta", "Manta Ray"], ["whale", "Whale"]];
 let who = FRIENDS.some(([id]) => "#" + id === location.hash) ? location.hash.slice(1) : "possum";
 let GEN = 0, CLEANUP = null;            // GEN: which friend is current; an older friend's loop sees the change and stops
@@ -467,6 +478,16 @@ function sfx(name) {
     if (name === "snack") { splosh(0.8); for (let i = 0; i < 8; i++) tone(700, 900, 0.05, "sine", 0.08, 1.0 + i * 0.25); honk(3.0, 460, 0.12); }
     if (name === "hop") { honk(0, 480, 0.14); whoosh(0.05, 0.6); sparkle(0.6); }
     if (name === "shake") { honk(0, 450, 0.1); whoosh(0, 0.4); }
+    return;
+  }
+  if (who === "owl") {           // soft hoots, a silent swoosh, a little trill
+    const hoo = (at, f = 300, d = 0.45) => voice(f, d, at, 0.18, 520);
+    if (name === "hoot") { hoo(0.05, 310, 0.35); hoo(0.55, 290, 0.7); hoo(1.5, 310, 0.3); hoo(1.85, 290, 0.5); }
+    if (name === "turn") { tone(500, 900, 0.8, "sine", 0.05, 0.2); tone(900, 500, 0.8, "sine", 0.05, 1.8); hoo(2.8, 340, 0.25); }
+    if (name === "fly") { whoosh(0.2, 1.2); whoosh(1.8, 1.4); whoosh(3.4, 1.2); hoo(4.9, 320, 0.3); }
+    if (name === "wink") { tone(1200, 1600, 0.08, "sine", 0.1, 0.5); sparkle(0.7); }
+    if (name === "hop") { hoo(0, 360, 0.25); whoosh(0.05, 0.5); sparkle(0.6); }
+    if (name === "shake") { for (let i = 0; i < 5; i++) noise(0.05, 1500, 0.1, i * 0.08, 1.5); }
     return;
   }
   if (who === "pigeon") {        // soft coos and wing claps
@@ -626,7 +647,7 @@ function ambienceFollowsSound() { if (ambience) ambience.g.gain.setTargetAtTime(
 // which loop plays behind each friend, and which recordings join each trick: [clip, delay s, volume, speed]
 const AMBIENCE = { possum: "amb-night", giraffe: "amb-savanna", gorilla: "amb-jungle", otter: "amb-river", sloth: "amb-rainforest",
   monkey: "amb-jungle", octopus: "amb-underwater", lobster: "amb-underwater", manta: "amb-underwater", fish: "amb-underwater", axolotl: "amb-underwater", crab: "amb-underwater",
-  chicken: "amb-farm", cow: "amb-farm", whale: "amb-underwater", pigeon: "amb-park", flamingo: "amb-river", tarantula: "amb-desert" };
+  chicken: "amb-farm", cow: "amb-farm", whale: "amb-underwater", pigeon: "amb-park", flamingo: "amb-river", owl: "amb-night", tarantula: "amb-desert" };
 const SAMPLES = {
   "gorilla:pound": [["gorilla", 0.1, 0.9]], "gorilla:banana": [["munch", 0.9, 0.7], ["gorilla", 2.7, 0.5, 1.15]], "gorilla:crazy": [["gorilla", 0, 0.8, 1.2], ["gorilla", 1.4, 0.7, 1.3]],
   "gorilla:hop": [["gorilla", 0, 0.5, 1.3]],
@@ -642,6 +663,7 @@ const SAMPLES = {
   "manta:swoop": [["swirl", 0.2, 0.6, 0.8], ["swirl", 2.4, 0.5, 0.9]], "manta:backflip": [["swirl", 0.1, 0.7]], "manta:flap": [["swirl", 0, 0.5, 1.3]], "manta:roll": [["swirl", 0.1, 0.5]],
 };
 Object.assign(SAMPLES, { "flamingo:wade": [["splash", 0.2, 0.4], ["splash2", 2.6, 0.35, 1.1]], "flamingo:snack": [["bubble", 1.0, 0.5], ["bubble", 2.0, 0.4, 1.2]] });
+Object.assign(SAMPLES, { "owl:fly": [["leaves", 0.1, 0.4, 1.2], ["leaves", 4.6, 0.4, 1.1]] });
 const SEA = ["octopus", "lobster", "manta", "crab", "whale", "fish", "axolotl"];
 Object.assign(SAMPLES, { "axolotl:bubbles": [["bubble", 0.3, 0.7], ["bubble", 1.3, 0.6, 1.1]], "axolotl:swim": [["swirl", 0.2, 0.5, 1.0]] });
 Object.assign(SAMPLES, { "fish:bubbles": [["bubble", 0.3, 0.7], ["bubble", 1.2, 0.6, 1.2], ["bubble", 2.0, 0.6, 0.9]], "fish:swim": [["swirl", 0.2, 0.5, 1.1]],
@@ -5147,6 +5169,257 @@ function frame() {
 }
 frame();
 }
+function owl() {
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const ease = { out: t => 1 - Math.pow(1 - t, 3), inOut: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2 };
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), clamp01 = t => clamp(t, 0, 1), lerp = (a, b, t) => a + (b - a) * t;
+
+const canvas = document.getElementById("stage");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+const myGen = ++GEN; CLEANUP = () => { renderer.dispose(); renderer.forceContextLoss(); };
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+camera.position.set(2.5, 2.6, 6.5);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.target.set(0, 0.85, 0); controls.enableDamping = true; controls.enablePan = false;
+controls.minDistance = 3.5; controls.maxDistance = 14; controls.maxPolarAngle = Math.PI * 0.52;
+controls.autoRotate = !calm; controls.autoRotateSpeed = 0.5;
+controls.addEventListener("start", () => controls.autoRotate = false);
+
+scene.add(new THREE.HemisphereLight(0xfff6d8, 0x4a6a2a, 0.75));
+const sunLight = new THREE.DirectionalLight(0xfff0c8, 0.85);
+sunLight.position.set(4, 8, 5); sunLight.castShadow = true; sunLight.shadow.mapSize.set(1024, 1024);
+Object.assign(sunLight.shadow.camera, { left: -5, right: 5, top: 6, bottom: -5 });
+scene.add(sunLight);
+
+const ball = new THREE.SphereGeometry(1, 32, 24);
+function part(geo, mat, parent, x, y, z, sx = 1, sy = 1, sz = 1) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+}
+function bubble() {}   // the shared helpers puff bubbles under the sea; there are none in the jungle
+
+
+// ---- shared by the sea friends: the reef's motion, hearts, speech, swimming laps
+let nextBubble = 0;
+function reefTick(t, m) {
+  weeds.forEach(w => w.segs.forEach((g, j) => g.rotation.z = Math.sin(t * 1.2 + w.ph + j * 0.5) * 0.12 * m));
+  const fa = t * 0.5 * (m || 0.0001);
+  fish.position.set(Math.cos(fa) * 2.8, 2.9 + Math.sin(t) * 0.15 * m, Math.sin(fa) * 2.8); fish.rotation.y = -fa - Math.PI / 2;
+  fishTail.rotation.y = Math.sin(t * 10) * 0.4 * m;
+  beams.forEach((b, i) => b.material.opacity = 0.05 + Math.sin(t * 0.7 + i * 2) * 0.03 * m);
+  if (t > nextBubble) { nextBubble = t + 0.35 + Math.random() * 0.5; bubble((Math.random() - .5) * 6, 0.05, -1 - Math.random() * 2, 0.03 + Math.random() * 0.04); }
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const b = bubbles[i]; b.position.y += 0.012; b.position.x += Math.sin(t * 3 + b.userData.wob) * 0.003;
+    if (b.position.y > 4.5) { scene.remove(b); bubbles.splice(i, 1); }
+  }
+}
+const pops = [];
+const heartShape = new THREE.Shape(); heartShape.moveTo(0, -0.08);
+heartShape.bezierCurveTo(-0.14, 0.02, -0.07, 0.13, 0, 0.06); heartShape.bezierCurveTo(0.07, 0.13, 0.14, 0.02, 0, -0.08);
+const heartGeo = new THREE.ShapeGeometry(heartShape);
+function popHearts(n, top) {
+  sfx("pop");
+  if (calm) return;
+  for (let i = 0; i < n; i++) {
+    const h = new THREE.Mesh(heartGeo, new THREE.MeshBasicMaterial({ color: 0xff6f8f, transparent: true, side: THREE.DoubleSide }));
+    h.position.copy(top).add(V((Math.random() - .5) * 0.8, 0.5 + Math.random() * 0.2, 0.2)); h.scale.setScalar(1.6);
+    h.userData = { born: performance.now(), dx: (Math.random() - .5) * 0.6 }; scene.add(h); pops.push(h);
+    bubble(top.x + (Math.random() - .5) * 0.6, top.y + 0.2, top.z + 0.3, 0.04 + Math.random() * 0.04);
+  }
+}
+function tickPops(now) {
+  for (let i = pops.length - 1; i >= 0; i--) {
+    const h = pops[i], age = (now - h.userData.born) / 1000;
+    h.position.y += 0.014; h.position.x += h.userData.dx * 0.01; h.lookAt(camera.position); h.material.opacity = 1 - age / 1.6;
+    if (age > 1.6) { scene.remove(h); h.material.dispose(); pops.splice(i, 1); }
+  }
+}
+const sayEl = document.getElementById("say"); let sayTimer;
+function say(t) { sayEl.textContent = t; clearTimeout(sayTimer); sayTimer = setTimeout(() => sayEl.textContent = "", 2600); }
+const swatchHex = n => "#" + n.toString(16).padStart(6, "0");
+const camAngle = () => Math.atan2(camera.position.x, camera.position.z);
+// a swimming lap that starts where the friend is, heading the way it faces, curving left: [x, z, heading]
+function lap(phi, R, h0) {
+  const x = R * (1 - Math.cos(phi)), z = R * Math.sin(phi);
+  return [x * Math.cos(h0) + z * Math.sin(h0), -x * Math.sin(h0) + z * Math.cos(h0), h0 + phi];
+}
+function tapped(e, root, fn) {
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ptr, camera); if (ray.intersectObject(root, true).length) fn();
+}
+let downAt = null;
+canvas.addEventListener("pointerdown", e => downAt = [e.clientX, e.clientY]);
+const isTap = e => downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) <= 6;
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight;
+  camera.position.setLength(camera.aspect < 0.8 ? 10.5 : 7.5); camera.updateProjectionMatrix();
+}
+addEventListener("resize", () => myGen === GEN && resize()); resize();
+const eyeBlink = { next: 1.5, at: -1 };
+function blinkAmount(t) {
+  if (t > eyeBlink.next) { eyeBlink.at = t; eyeBlink.next = t + 2 + Math.random() * 3; }
+  return eyeBlink.at >= 0 && t - eyeBlink.at < 0.14 ? 1 - Math.abs((t - eyeBlink.at) / 0.07 - 1) : 0;
+}
+function cartoonEye(parent, x, y, z, s, size = 1) {
+  const eye = new THREE.Group(); eye.position.set(x, y, z); parent.add(eye);
+  part(ball, eyeWhite, eye, 0, 0, 0, 0.12 * size, 0.13 * size, 0.09 * size);
+  part(ball, dark, eye, 0, -0.01 * size, 0.06 * size, 0.07 * size, 0.08 * size, 0.05 * size);
+  part(ball, shine, eye, 0.022 * s * size, 0.03 * size, 0.1 * size, 0.022 * size, 0.022 * size, 0.014 * size);
+  return eye;
+}
+const dark = new THREE.MeshStandardMaterial({ color: 0x1d1622, roughness: 0.3 });
+const eyeWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+const shine = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const blush = new THREE.MeshStandardMaterial({ color: 0xff6f8f, roughness: 1, transparent: true, opacity: 0.55 });
+const smileGeo = new THREE.TorusGeometry(0.07, 0.014, 8, 20, Math.PI);
+
+// ---- the night forest: owls hunt at night, so a moonlit clearing, a big old tree with a branch to perch on, a full moon,
+// stars, mushrooms and fireflies drifting about
+controls.target.set(0, 2.0, 0); controls.minDistance = 3.5; camera.position.set(2.4, 2.8, 6.5);
+scene.children.filter(o => o.isHemisphereLight).forEach(h => { h.color.setHex(0xb7c4ff); h.groundColor.setHex(0x2a2440); h.intensity = 0.7; });
+sunLight.color.setHex(0xcfd8ff); sunLight.intensity = 0.75; sunLight.position.set(-4, 8, 4);
+const hm = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 });
+const ground = new THREE.Mesh(new THREE.CircleGeometry(9, 48), hm(0x3f5a3a)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const bark = hm(0x6b4a33), leafMat = hm(0x2f5a3b);
+const tree = new THREE.Group(); tree.position.set(-2.7, 0, -0.3); scene.add(tree);
+part(new THREE.CylinderGeometry(0.32, 0.45, 4.2, 12), bark, tree, 0, 2.1, 0);
+part(ball, leafMat, tree, 0.2, 4.4, 0, 1.5, 1.0, 1.4); part(ball, leafMat, tree, -0.6, 4.0, 0.5, 1.0, 0.8, 1.0); part(ball, leafMat, tree, 0.9, 4.0, -0.4, 0.9, 0.7, 0.9);
+part(ball, hm(0x2a1c14), tree, 0.3, 2.9, 0.27, 0.12, 0.18, 0.06);                 // a knot hole
+const BRANCH_Y = 1.45;
+part(new THREE.CylinderGeometry(0.08, 0.12, 3.4, 10), bark, scene, -1.0, BRANCH_Y, 0).rotation.z = Math.PI / 2;
+part(ball, leafMat, scene, 0.75, BRANCH_Y + 0.12, 0, 0.22, 0.15, 0.2);          // a leafy tuft at the branch tip
+for (const [x, z, s] of [[2.6, -2.4, 1.2], [3.6, -0.4, 0.9], [-3.8, 1.4, 1.0], [1.0, -4.2, 1.4]]) {
+  part(new THREE.CylinderGeometry(0.12 * s, 0.18 * s, 1.8 * s, 8), bark, scene, x, 0.9 * s, z);
+  part(new THREE.ConeGeometry(0.8 * s, 2.0 * s, 10), leafMat, scene, x, 2.4 * s, z);
+}
+for (const [x, z, s] of [[1.2, 0.9, 1], [1.45, 1.1, 0.7], [-1.2, 1.2, 0.8]]) {          // little red mushrooms
+  part(new THREE.CylinderGeometry(0.03 * s, 0.04 * s, 0.14 * s, 8), hm(0xf3ead8), scene, x, 0.07 * s, z);
+  part(new THREE.SphereGeometry(0.1 * s, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), hm(0xd8453a), scene, x, 0.13 * s, z);
+}
+const moon = part(ball, new THREE.MeshBasicMaterial({ color: 0xfff4cf }), scene, 4.5, 6.5, -12, 1.1, 1.1, 1.1); moon.castShadow = false;
+const starPos = [];
+for (let i = 0; i < 160; i++) { const a = Math.random() * Math.PI * 2, e = 0.15 + Math.random() * 0.9; starPos.push(Math.cos(a) * 30 * Math.cos(e), 30 * Math.sin(e), Math.sin(a) * 30 * Math.cos(e)); }
+const starGeo = new THREE.BufferGeometry(); starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starPos, 3));
+scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.12 })));
+const flies = [];
+for (let i = 0; i < 10; i++) { const f = part(new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshBasicMaterial({ color: 0xf6ff8a, transparent: true }), scene, 0, 0, 0); f.castShadow = false; flies.push([f, Math.random() * 10, 1.5 + Math.random() * 2.5]); }
+function forestTick(t, m) {
+  flies.forEach(([f, ph, r], i) => { const a = t * 0.25 * (m || 0.0001) + ph; f.position.set(Math.cos(a) * r, 0.6 + (i % 4) * 0.4 + Math.sin(t * 0.9 + ph) * 0.25 * m, Math.sin(a * 1.3) * r * 0.7); f.material.opacity = 0.4 + 0.6 * Math.max(0, Math.sin(t * 2 + ph * 3)); });
+}
+
+// ---- the owl: a round plush body with a pale speckled belly, a big head with a heart-shaped face disc, ear tufts,
+// huge golden eyes, a little hooked beak, soft wings and yellow feet gripping the branch
+const COLORS = { Brown: [0x8a6244, 0xf1e2c6], Snowy: [0xf4f4f0, 0xffffff], Grey: [0x8b8f99, 0xe4e3e0], Rusty: [0xb4643a, 0xf6dcc0], Starry: [0x5a5aa6, 0xd9d6f4] };
+const feather = new THREE.MeshStandardMaterial({ color: COLORS.Brown[0], roughness: 0.9 });
+const cream = new THREE.MeshStandardMaterial({ color: COLORS.Brown[1], roughness: 0.9 });
+const spotMat = new THREE.MeshStandardMaterial({ color: 0x5a3c28, roughness: 0.9 });
+const gold = new THREE.MeshStandardMaterial({ color: 0xffc23a, roughness: 0.35 }), beakMat = new THREE.MeshStandardMaterial({ color: 0x3d3430, roughness: 0.5 });
+const feetMat = new THREE.MeshStandardMaterial({ color: 0xf2b43c, roughness: 0.6 });
+const root = new THREE.Group(); root.rotation.order = "YXZ"; scene.add(root);
+const body = new THREE.Group(); root.add(body);
+part(ball, feather, body, 0, 0.42, -0.02, 0.34, 0.4, 0.31);                     // the round body
+part(ball, cream, body, 0, 0.38, 0.12, 0.26, 0.31, 0.2);                         // the pale belly
+for (const [x, y] of [[-0.1, 0.5], [0.08, 0.44], [-0.04, 0.32], [0.12, 0.26], [-0.13, 0.2]]) part(ball, spotMat, body, x, y, 0.31, 0.024, 0.02, 0.015);   // belly speckles
+part(ball, feather, body, 0, 0.1, -0.24, 0.13, 0.08, 0.16);                      // the tail
+const wings = [];
+for (const s of [-1, 1]) {
+  const w = new THREE.Group(); w.position.set(0.3 * s, 0.6, -0.02); body.add(w);
+  part(ball, feather, w, 0.02 * s, -0.2, 0, 0.08, 0.28, 0.22);
+  wings.push(w);
+}
+const head = new THREE.Group(); head.position.set(0, 0.95, 0.02); body.add(head);
+part(ball, feather, head, 0, 0, 0, 0.36, 0.31, 0.31);                             // the big round head
+const face = part(ball, cream, head, 0, -0.02, 0.17, 0.3, 0.25, 0.16);                         // the face disc
+for (const s of [-1, 1]) { const tuft = part(ball, feather, head, 0.22 * s, 0.28, 0.02, 0.07, 0.15, 0.06); tuft.rotation.z = -0.45 * s; }   // ear tufts
+const eyes = [];
+for (const s of [-1, 1]) {        // big golden eyes with round black pupils; an eye group scales down to blink or wink
+  const e = new THREE.Group(); e.position.set(0.135 * s, 0.03, 0.3); e.rotation.y = 0.25 * s; e.scale.setScalar(1.25); head.add(e);
+  part(new THREE.CircleGeometry(0.105, 28), new THREE.MeshStandardMaterial({ color: 0x3d2a1e, roughness: 0.8 }), e, 0, 0, -0.002);   // a dark rim
+  part(new THREE.CircleGeometry(0.09, 28), gold, e, 0, 0, 0.001);
+  part(new THREE.CircleGeometry(0.052, 24), dark, e, 0, 0, 0.004);
+  part(new THREE.CircleGeometry(0.018, 12), shine, e, 0.025 * s, 0.028, 0.006);
+  eyes.push(e);
+}
+const beakGeo = new THREE.ConeGeometry(0.04, 0.12, 10); beakGeo.rotateX(Math.PI / 2 + 0.6);
+const beak = part(beakGeo, beakMat, head, 0, -0.08, 0.32);
+const feet = [];
+for (const s of [-1, 1]) {
+  const f = new THREE.Group(); f.position.set(0.12 * s, 0.03, 0.06); body.add(f); feet.push(f);
+  for (const r of [-0.35, 0, 0.35]) { const toe = part(new THREE.CylinderGeometry(0.022, 0.016, 0.13, 6), feetMat, f, Math.sin(r) * 0.05, -0.02, Math.cos(r) * 0.06); toe.rotation.set(Math.PI / 2 + 0.5, 0, -r); }
+}
+
+const colorRow = document.getElementById("ow-colors");
+for (const [label, [c1, c2]] of Object.entries(COLORS)) {
+  const b = document.createElement("button");
+  b.className = "swatch"; b.style.background = `radial-gradient(circle at 50% 60%, ${swatchHex(c2)} 38%, ${swatchHex(c1)} 40%)`;
+  b.setAttribute("aria-label", label); b.setAttribute("aria-pressed", label === "Brown");
+  b.onclick = () => { feather.color.setHex(c1); cream.color.setHex(c2); colorRow.querySelectorAll(".swatch").forEach(x => x.setAttribute("aria-pressed", x === b)); start("shake", label + " owl! Hoo hoo!"); };
+  colorRow.append(b);
+}
+let act = null, actStart = 0, heading = 0, heading0 = 0;
+const DUR = { hoot: 2.6, turn: 3.2, fly: 5.5, wink: 1.6, hop: 1.2, shake: 0.9 };
+function start(name, line) { sfx(name); act = name; actStart = performance.now(); heading0 = heading; if (line) say(line); controls.autoRotate = false; }
+document.getElementById("ow-b-hoot").onclick = () => start("hoot", "Hoo-hoo! Hoo-hoo!");
+document.getElementById("ow-b-turn").onclick = () => start("turn", "I can turn my head almost all the way around!");
+document.getElementById("ow-b-fly").onclick = () => start("fly", "Swooping through the night, quiet as a whisper!");
+document.getElementById("ow-b-wink").onclick = () => start("wink", "Wink!");
+const nameEl = document.getElementById("name");
+try { const n = localStorage.getItem("owl-name"); if (n) nameEl.textContent = n; } catch (e) {}
+document.getElementById("ow-b-name").onclick = () => {
+  const names = ["Hootie", "Ollie", "Luna", "Professor", "Whoo", "Acorn", "Midnight", "Feathers", "Sage"];
+  const n = takeName() || names[Math.floor(Math.random() * names.length)];
+  nameEl.textContent = n; try { localStorage.setItem("owl-name", n); } catch (e) {}
+  start("hop", "My name is " + n + "!");
+};
+canvas.addEventListener("pointerup", e => { if (isTap(e)) tapped(e, root, () => {
+  start(Math.random() < 0.5 ? "hop" : "hoot", ["Hoo!", "Night night!", "That tickles!", "Best friends!"][Math.floor(Math.random() * 4)]);
+  popHearts(4, head.getWorldPosition(PV()));
+}); });
+
+const plush = plushAll(root, { mats: [[feather, 0.04], [cream, 0.03], [spotMat, 0.03]], paint: [spotMat], felt: o => o === face });   // a smooth felt face so the eyes stand out
+plush.resurface(eyes, 0.008); plush.resurface([beak], -0.02);
+const clock = new THREE.Clock(), PERCH = BRANCH_Y + 0.09;
+function frame() {
+  plush.recolor();
+  const t = clock.getElapsedTime(), now = performance.now(), m = calm ? 0 : 1;
+  const a = act ? (now - actStart) / 1000 : 0, d = act ? DUR[act] : 1, p = clamp01(a / d);
+  if (act && a > d) act = null;
+
+  // idle: perched on the branch, a slow sway, a head tilt now and then
+  heading = camAngle() + Math.sin(t * 0.25) * 0.2 * m;
+  let x = 0, z = 0, y = PERCH, pitch = 0, roll = 0, puff = 1, flap = 0, open = 0, wink = -1;
+  let hy = Math.sin(t * 0.4) * 0.35 * m, tilt = Math.sin(t * 0.3) * 0.15 * m;
+  if (act === "hoot") {            // puffs out its chest and bows with each hoo
+    heading = camAngle(); const beat = Math.max(0, Math.sin(a * 5.2)); puff = 1 + beat * 0.08; pitch = beat * 0.15; hy = 0; tilt = 0;
+  } else if (act === "turn") {     // turns its head one way, then the other, almost all the way round
+    heading = camAngle(); tilt = 0; hy = Math.sin(p * Math.PI * 2) * 2.4 * ease.inOut(Math.sin(p * Math.PI));
+  } else if (act === "fly") {      // drops off the branch, swoops a lap round the clearing and lands back on the branch
+    const up = a < 0.5 ? ease.out(a / 0.5) : a > d - 0.9 ? 1 - ease.inOut((a - (d - 0.9)) / 0.9) : 1;
+    const [lx, lz, h] = lap(ease.inOut(clamp01((a - 0.3) / (d - 1.0))) * Math.PI * 2, 1.5, heading0); x = lx * up; z = lz * up; heading = h;
+    y = PERCH + up * 0.5 + Math.sin(a * 2) * 0.15 * up; open = up; flap = Math.sin(a * 9) * 0.6 * up; pitch = 0.2 * up; roll = -0.35 * up * Math.sin(p * Math.PI);
+  } else if (act === "wink") {
+    heading = camAngle(); wink = Math.min(1, Math.sin(p * Math.PI) * 1.8); tilt = 0.25 * Math.sin(p * Math.PI);
+  } else if (act === "hop") {
+    y = PERCH + Math.sin(p * Math.PI) * 0.45; heading = heading0 + ease.inOut(p) * Math.PI * 2; open = Math.sin(p * Math.PI); flap = Math.sin(a * 24) * 0.5;
+  } else if (act === "shake") {    // fluffs every feather
+    roll = Math.sin(a * 40) * 0.08 * (1 - p); heading = heading0; puff = 1 + Math.sin(p * Math.PI) * 0.1;
+  }
+
+  root.position.set(x, y, z); root.rotation.set(pitch, heading, roll); body.scale.set(puff, puff, puff);
+  head.rotation.set(0, hy, tilt);
+  wings.forEach((w, i) => w.rotation.z = (i ? 1 : -1) * (open * 1.2 + Math.max(0, flap)));
+  const blink = blinkAmount(t);
+  eyes.forEach((e, i) => e.scale.y = 1.25 * Math.max(0.08, 1 - (i === 1 && wink >= 0 ? wink : blink)));
+  forestTick(t, m); tickPops(now);
+  controls.update();
+  renderer.render(scene, camera);
+  if (myGen === GEN) requestAnimationFrame(frame);
+}
+frame();
+}
 function whale() {
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -5695,7 +5968,7 @@ function frame() {
 }
 frame();
 }
-const FRIEND_FNS = { possum, giraffe, gorilla, otter, sloth, monkey, octopus, lobster, manta, crab, tarantula, chicken, pigeon, whale, cow, fish, axolotl, flamingo };
+const FRIEND_FNS = { possum, giraffe, gorilla, otter, sloth, monkey, octopus, lobster, manta, crab, tarantula, chicken, pigeon, whale, cow, fish, axolotl, flamingo, owl };
 function switchTo(id) {
   if (id === who || !FRIEND_FNS[id]) return;
   GEN++; if (CLEANUP) CLEANUP();                               // stop and free the old friend
