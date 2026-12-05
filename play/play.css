@@ -1,0 +1,88 @@
+/* ==== toy box ==== */
+/* The toy box: play every pal shares. One round button opens a sheet of activities; an activity swaps the pal's
+   own buttons for its own bar until Done. */
+#toybox { position: fixed; z-index: 5; right: max(10px, env(safe-area-inset-right, 0px)); top: 36%; width: 62px; height: 62px; padding: 0;
+  font-size: 30px; line-height: 1; border-radius: 50%; background: var(--accent); border: 3px solid rgba(255,255,255,.85); box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+#toybox[data-want]::after { content: attr(data-want); position: absolute; top: -12px; left: -12px; width: 30px; height: 30px; line-height: 30px;
+  font-size: 18px; background: #fff; border-radius: 50%; box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+#toybox.earned { animation: toy-pop .7s; }
+@keyframes toy-pop { 30% { transform: scale(1.35) rotate(-12deg); } 60% { transform: scale(.95) rotate(8deg); } }
+body.playing #toybox { display: none; }
+body.playing .panel { visibility: hidden; }
+body.playing.keep-panel .panel { visibility: visible; padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+body.playing.keep-panel .panel .swatch, body.playing.keep-panel .panel #hint, body.playing.keep-panel .panel #sound,
+body.playing.keep-panel .panel button[id$="-b-name"] { display: none; }
+.panel button.glow { background: #ffd77a; color: #2b2457; transform: scale(1.18); box-shadow: 0 0 0 5px rgba(255,255,255,.8); }
+
+#play-note { position: fixed; z-index: 8; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 128px); transform: translateX(-50%); width: max-content; max-width: 88vw;
+  padding: 10px 20px; border-radius: 22px; background: #fff; color: #2b2457; font-size: clamp(19px, 5vw, 26px); font-weight: 700; text-align: center;
+  box-shadow: 0 5px 0 rgba(0,0,0,.18); pointer-events: none; }
+#play-touch, #play-field, #play-draw { position: fixed; inset: 0; z-index: 6; touch-action: none; }
+#play-draw { width: 100%; height: 100%; }
+#play-field { pointer-events: none; }
+#play-field > * { pointer-events: auto; position: absolute; transform: translate(-50%, -50%); }
+#play-field .spot { top: 50%; font-size: clamp(70px, 22vw, 120px); line-height: 1; background: none; border: 0; padding: 0; filter: drop-shadow(0 6px 0 rgba(0,0,0,.2)); }
+#play-field .spot.no { animation: spot-no .6s forwards; }
+@keyframes spot-no { 20% { transform: translate(-60%, -50%) rotate(-10deg); } 40% { transform: translate(-40%, -50%) rotate(10deg); } 100% { transform: translate(-50%, -30%) scale(.2); opacity: 0; } }
+#play-field .pick { top: 46%; width: clamp(64px, 19vw, 104px); height: clamp(64px, 19vw, 104px); padding: 0; background: none; border: 0; filter: drop-shadow(0 5px 0 rgba(0,0,0,.2)); animation: pick-bob 2.4s ease-in-out infinite; }
+#play-field .pick svg { width: 100%; height: 100%; display: block; }
+#play-field .pick.no { animation: pick-no .5s; }
+#play-field .pick.yes { animation: pick-yes .35s forwards; }
+@keyframes pick-bob { 50% { margin-top: -10px; } }
+@keyframes pick-no { 25% { margin-left: -12px; } 75% { margin-left: 12px; } }
+@keyframes pick-yes { to { transform: translate(-50%, -50%) scale(1.7); opacity: 0; } }
+#play-field .faller { pointer-events: none; font-size: 46px; line-height: 1; }
+
+#play-bar { position: fixed; z-index: 7; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 10px; align-items: center;
+  padding-block: 10px calc(14px + env(safe-area-inset-bottom, 0px)); padding-inline: 12px; pointer-events: none; }
+#play-bar > * { pointer-events: auto; }
+#play-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: flex-end; }
+#play-row .pb { width: 62px; height: 62px; padding: 0; font-size: 32px; line-height: 1; border-radius: 50%; background: rgba(255,255,255,.9); color: #2b2457; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
+#play-row .pb[aria-pressed="true"] { border-color: #2b2457; background: #ffd77a; }
+#play-row .pb.big { width: 92px; height: 92px; font-size: 52px; }
+#play-row .dot { width: 46px; height: 46px; padding: 0; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 3px 0 rgba(0,0,0,.18); }
+#play-row .dot[aria-pressed="true"] { transform: scale(1.2); }
+#play-row .key { width: min(9vw, 58px); padding: 0; border-radius: 12px; border: 3px solid rgba(255,255,255,.85); box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+#play-done { background: #fff; color: #2b2457; font-weight: 700; padding: 10px 28px; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
+
+#play-night { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, rgba(40,50,120,.55), rgba(6,8,34,.88));
+  color: #fff8ea; font-size: clamp(18px, 5vw, 24px); animation: night-in 1.2s; }
+#play-night p { margin: 0; align-self: end; padding-bottom: 22vh; }
+#play-night .z { position: absolute; left: 56%; top: 34%; font-size: 40px; font-weight: 700; opacity: 0; animation: zzz 3.2s linear infinite; }
+#play-night .z:nth-child(2) { animation-delay: 1.05s; } #play-night .z:nth-child(3) { animation-delay: 2.1s; }
+@keyframes night-in { from { opacity: 0; } }
+@keyframes zzz { 10% { opacity: 1; } to { transform: translate(60px, -140px) scale(1.8); opacity: 0; } }
+#play-curtain { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; overflow: hidden; }
+#play-curtain .half { position: absolute; top: 0; bottom: 0; width: 50.5%; background: repeating-linear-gradient(90deg, #e2453b 0 34px, #c5332b 34px 68px); transition: transform .55s cubic-bezier(.3,1.3,.6,1); }
+#play-curtain .half.l { left: 0; border-right: 6px solid #ffd77a; } #play-curtain .half.r { right: 0; border-left: 6px solid #ffd77a; }
+#play-curtain.open .l { transform: translateX(-101%); } #play-curtain.open .r { transform: translateX(101%); }
+#play-curtain p { position: relative; margin: 0; padding: 12px 24px; border-radius: 22px; background: #fff; color: #2b2457; font-size: clamp(22px, 6vw, 32px); font-weight: 700; box-shadow: 0 5px 0 rgba(0,0,0,.2); }
+#play-curtain.open p { display: none; }
+
+#play-sheet, #play-book, #play-photo { position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; padding: 14px;
+  background: rgba(20, 18, 40, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.play-card { width: min(540px, 100%); max-height: 92vh; overflow: auto; box-sizing: border-box; background: #fff; color: #2b2457; border-radius: 24px; padding: 16px; text-align: center; box-shadow: 0 8px 0 rgba(0,0,0,.18); }
+.play-card h2 { margin: 0 0 4px; font-size: 26px; font-weight: 700; }
+.play-card p { margin: 0 0 10px; font-size: 16px; }
+.play-card button, .play-card a.btn { color: #2b2457; background: #eeebff; }
+.play-card a.btn { display: inline-block; font-size: 18px; font-weight: 500; text-decoration: none; border-radius: 999px; padding: 10px 18px; border: 2px solid transparent; }
+.play-card .go { background: #ffd77a; font-weight: 700; margin-top: 12px; padding-inline: 28px; }
+#play-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#play-tiles button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 2px; border-radius: 18px; font-size: 13px; font-weight: 700; line-height: 1.1; }
+#play-tiles button span { font-size: 32px; line-height: 1.15; }
+#play-tiles button.want { background: #ffd77a; }
+#play-pals { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+#play-pals button { display: grid; grid-template-columns: 56px 1fr; gap: 2px 8px; align-items: center; text-align: left; padding: 8px; border-radius: 18px; font-size: 15px; font-weight: 700; }
+#play-pals img, #play-pals .q { grid-row: span 2; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: #d9d4f5; display: grid; place-items: center; font-size: 26px; color: #8a7fe0; }
+#play-pals small { font-size: 14px; font-weight: 500; }
+#play-pals button > b { grid-column: 1 / -1; font-size: 15px; font-weight: 500; letter-spacing: 2px; line-height: 1.3; }
+#play-pals button > b:empty { display: none; }
+#play-shot { display: block; max-width: 100%; max-height: 62vh; margin: 0 auto 12px; border-radius: 16px; }
+#play-parade { position: fixed; inset: 0; z-index: 16; overflow: hidden; background: linear-gradient(#6fc3f0, #e8f7ff 60%, #8fd37a 60%, #6fbf5c); }
+#play-parade h2 { margin: 12vh 0 0; text-align: center; font-size: clamp(34px, 10vw, 64px); color: #fff; text-shadow: 0 4px 0 rgba(30,80,120,.4); }
+#play-parade .m { position: absolute; top: 50%; left: 100%; width: clamp(84px, 24vw, 130px); }
+#play-parade .m img { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 6px 0 rgba(0,0,0,.2); animation: bob .5s ease-in-out infinite alternate; }
+#play-parade .m b { display: block; text-align: center; color: #2b2457; font-size: 15px; margin-top: 6px; }
+@keyframes bob { to { transform: translateY(-14px) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { #toybox.earned, #play-field .pick, #play-parade .m img, #play-night .z { animation: none; } }
+/* ==== end toy box ==== */

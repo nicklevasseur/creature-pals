@@ -14,6 +14,9 @@ internet connection.
 - `py -3 build.py --test` builds the offline app into `app/` (bundled three.js and Fredoka font, a service worker that keeps
   every file on the device, and the icons), and checks that nothing loads from the internet.
 - `py -3 offline_test.py` serves the app, cuts the connection and checks every friend still loads.
+- The toy box (snack, bath, bedtime, hats, games, drawing, photo, stickers) is one shared layer in `play/`. `py -3 tools/add_play.py`
+  puts it into the page and hooks it to every friend (run it again after editing `play/` or adding a friend);
+  `py -3 tools/play_test.py` plays every activity and fails on a page error. Stickers, hats and photos stay on the device.
 - The `gh-pages` branch is a copy of `app/`.
 
 Credits: [three.js](https://github.com/mrdoob/three.js) (MIT), [Fredoka](https://fonts.google.com/specimen/Fredoka) font
