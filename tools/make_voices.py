@@ -17,8 +17,8 @@ SR, GAP = 24000, 0.3
 SAY = {"live": "liv"}   # spelling words Kokoro would read another way ("live" as in alive)
 # pal: (Kokoro voice, pitch: 1 = as recorded and higher = younger, pace)
 CAST = {"possum": ("af_heart", 1.22, 1.0), "giraffe": ("bf_emma", 1.18, 0.95), "gorilla": ("am_puck", 1.15, 0.95), "otter": ("af_bella", 1.25, 1.05),
-        "sloth": ("am_echo", 1.12, 0.85), "monkey": ("am_liam", 1.28, 1.1), "chicken": ("af_sky", 1.3, 1.1), "cow": ("bf_alice", 1.15, 0.95),
-        "pigeon": ("am_eric", 1.22, 1.0), "flamingo": ("af_jessica", 1.22, 1.0), "owl": ("am_michael", 1.16, 0.95), "tarantula": ("am_adam", 1.2, 1.0),
+        "sloth": ("am_echo", 1.12, 0.85), "monkey": ("am_liam", 1.28, 1.1), "chicken": ("af_sky", 1.3, 1.1), "cow": ("af_aoede", 1.15, 0.95),
+        "pigeon": ("am_eric", 1.22, 1.0), "flamingo": ("af_jessica", 1.22, 1.0), "owl": ("am_michael", 1.16, 0.95), "lion": ("am_fenrir", 1.12, 0.95), "tarantula": ("am_adam", 1.2, 1.0),
         "octopus": ("af_nova", 1.2, 1.0), "fish": ("af_kore", 1.28, 1.05), "axolotl": ("af_sarah", 1.3, 1.0), "crab": ("bm_fable", 1.25, 1.05),
         "lobster": ("bm_daniel", 1.2, 1.0), "manta": ("af_river", 1.15, 0.95), "whale": ("af_nicole", 1.1, 0.9)}
 

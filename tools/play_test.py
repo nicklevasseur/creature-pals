@@ -11,7 +11,7 @@ PLAY = {   # tile -> what a child would do next (runs in the page)
     "snack": "document.querySelectorAll('#play-row button').forEach(b => b.click())",
     "count": "(async () => { const n = +document.getElementById('play-note').textContent.match(/[0-9]+/)[0], b = document.querySelectorAll('#play-row button'); for (let i = 0; i < n; i++) { b[0].click(); await new Promise(r => setTimeout(r, 700)); }"
              " await new Promise(r => setTimeout(r, 900)); b[1].click(); })()",
-    "math": "(async () => { document.querySelector('#play-field .grp button:not(.gone)').click(); for (let i = 0; i < 3; i++) { document.querySelectorAll('#play-row .tile').forEach(b => b.click()); await new Promise(r => setTimeout(r, 200)); } })()",
+    "math": "(async () => { document.querySelector('#play-field .grp button:not(.gone)')?.click(); for (let i = 0; i < 3; i++) { document.querySelectorAll('#play-row .tile').forEach(b => b.click()); await new Promise(r => setTimeout(r, 200)); } })()",
     "bath": "(async () => { const t = document.getElementById('play-touch'), ev = (k, x, y) => t.dispatchEvent(new PointerEvent(k, { clientX: x, clientY: y })); ev('pointerdown', innerWidth / 2, innerHeight / 2);"
             " for (let i = 0; i < 400; i++) { ev('pointermove', innerWidth * (.2 + (i % 13) * .05), innerHeight * (.25 + (i * 7 % 40) / 100)); await new Promise(r => setTimeout(r, 50)); if (/clean/.test(document.getElementById('play-note').textContent)) break; } })()",
     "sleep": "new Promise(r => setTimeout(() => { document.getElementById('play-night').click(); r(); }, 2800))",
@@ -25,8 +25,9 @@ PLAY = {   # tile -> what a child would do next (runs in the page)
     "music": "document.querySelectorAll('#play-row .key').forEach(b => b.dispatchEvent(new PointerEvent('pointerdown', { cancelable: true })))",
     "draw": "(() => { const c = document.getElementById('play-draw'), ev = (k, x, y) => c.dispatchEvent(new PointerEvent(k, { clientX: x, clientY: y })); ev('pointerdown', 20, 200); for (let i = 1; i < 40; i++) ev('pointermove', 20 + i * 8, 200 + (i % 2) * 150); ev('pointerup', 0, 0); })()",
     "photo": "new Promise(r => setTimeout(r, 1500))", "fact": "0", "book": "0", "parade": "0",
+    "date": "(async () => { const pick = () => document.querySelector('#play-date-grid button').click(); pick(); pick(); await new Promise(r => setTimeout(r, 3800)); })()",   # the first friend, at the first place
 }
-WANT = {"snack", "count", "math", "bath", "sleep", "hat", "hide", "peek", "catch", "find", "spell", "music", "draw", "photo", "fact", "parade"}   # "copy" takes too long to play here
+WANT = {"snack", "count", "math", "bath", "sleep", "hat", "hide", "peek", "catch", "find", "spell", "music", "draw", "photo", "fact", "parade", "date"}   # "copy" takes too long to play here
 bad = []
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"]); pg = b.new_page(viewport={"width": 390, "height": 760})
@@ -35,9 +36,12 @@ with sync_playwright() as pw:
     for pal in sys.argv[1:] or ["possum", "otter", "owl", "whale"]:
         pg.evaluate(f"switchTo('{pal}')"); pg.wait_for_timeout(2500)
         for tile, act in list(PLAY.items()) + [("copy", "0")]:
-            pg.evaluate("document.getElementById('play-done').click(); document.getElementById('play-parade').click(); for (const i of ['play-sheet', 'play-book', 'play-photo']) document.getElementById(i).hidden = true;"
+            pg.evaluate("document.getElementById('play-done').click(); document.getElementById('play-parade').click(); for (const i of ['play-sheet', 'play-book', 'play-photo', 'play-date']) document.getElementById(i).hidden = true;"
                         f"document.getElementById('toybox').click(); document.querySelector('#play-tiles [data-id={tile}]').click()")
-            pg.wait_for_timeout(400); pg.evaluate(act); pg.wait_for_timeout(1500)
+            pg.wait_for_timeout(400)
+            try: pg.evaluate(act)
+            except Exception as e: bad.append(f"{pal} {tile}: {str(e).splitlines()[0][:140]}")          # say which activity, and go on
+            pg.wait_for_timeout(1500)
             if tile == "photo" and pg.evaluate("document.getElementById('play-photo').hidden"): bad.append(pal + ": the photo did not show")
         got = set(pg.evaluate("Object.keys((JSON.parse(localStorage.getItem('pals-stickers') || '{}'))[who] || {})"))
         bad += pg.evaluate("PLAY.missed.splice(0)")          # lines said with no recorded voice

@@ -79,7 +79,7 @@ def build():
     page = HEAD + html + TAIL
     (APP / "index.html").write_text(page, encoding="utf-8")
     (APP / "manifest.webmanifest").write_text(MANIFEST, encoding="utf-8")
-    files = ["./", "index.html", "manifest.webmanifest"] + sorted(p.relative_to(APP).as_posix() for d in ("vendor", "fonts", "icons", "sounds") if (APP / d).exists() for p in (APP / d).rglob("*") if p.is_file())
+    files = ["./", "index.html", "manifest.webmanifest"] + sorted(p.relative_to(APP).as_posix() for d in ("vendor", "fonts", "icons", "sounds", "parade") if (APP / d).exists() for p in (APP / d).rglob("*") if p.is_file())
     digest = hashlib.sha256(b"".join((APP / f).read_bytes() for f in files if f != "./")).hexdigest()[:12]
     (APP / "sw.js").write_text(SW % ("pals-" + digest, "[" + ", ".join('"%s"' % f for f in files) + "]"), encoding="utf-8")
     print(f"built app/index.html ({len(page) // 1024} KB), {len(files)} files cached, version pals-{digest}")

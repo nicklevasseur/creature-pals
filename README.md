@@ -1,7 +1,7 @@
 # Creature Pals
 
-A little 3D toy for kids: nine animal friends in their own habitats — a possum, giraffe, gorilla, otter, sloth,
-monkey, octopus, lobster and manta ray. Tap one to say hi, press the buttons for tricks, give them names and colors.
+A little 3D toy for kids: twenty animal friends in their own habitats, from a possum and a giraffe to a whale, an owl
+and a lion. Tap one to say hi, press the buttons for tricks, give them names and colors.
 
 **Play it:** https://nicklevasseur.github.io/creature-pals/
 
@@ -26,12 +26,21 @@ internet connection.
   [Dolch word lists](https://en.wikipedia.org/wiki/Dolch_word_list) (pre-primer, primer, first grade and nouns) of two
   to five letters, about 200 of them, in `play/play.js`: short ones for Kindergarten, the first grade list and the
   five-letter words for 1st grade. Each pal says the letters and the words in its own voice too.
+- Playdate (in the toy box): another pal comes over, and the two play at a place that is nobody's home (playground,
+  meadow, beach, snow, the moon). The guest is a whole second pal run in guest mode (`PLAY.guest()`): it takes no canvas
+  and no renderer, and its scene is drawn over the host's with the same camera and depth. Water pals ride in a tank on
+  wheels, the sloth gets a bar to hang from and the owl a stump.
+- Parade: every pal goes by as a cut-out picture of itself: walkers walk, water pals ride in tanks on wheels, the owl and
+  the pigeon fly, and the sloth floats under balloons. `py -3 tools/make_parade.py` makes the pictures in `app/parade/`
+  (run it after adding a pal or changing how one looks); the playdate picker uses them too.
+- A new pal is added by a script like `tools/add_lion.py` (the pal's own code is in `sea/`), then `tools/add_play.py`,
+  `tools/make_voices.py` and `tools/make_parade.py`.
 - Hats sit on the pal's skull (the biggest piece of its head), not on the box around its ears and horns, and follow the head.
   The few pals that need tailoring (a comb, horns, eyes on stalks) have a line in `FIT` in `play/play.js`.
 - `py -3 tools/look.py` makes picture sheets to check by eye: `hats` and `close` (every hat on every pal), `tricks`
   (every trick, 12 evenly spaced frames, with a hat on), `trick` and `toy` (one of them, more closely). They go in `look/` (not kept in git).
 - The title screen has an **Update now** button: it throws away the saved copy of the app and loads the newest one from the
-  website (names, colors and stickers stay; with no internet it changes nothing). `py -3 tools/update_test.py` checks it.
+  website (names, hats and stickers stay; with no internet it changes nothing). `py -3 tools/update_test.py` checks it.
 - The `gh-pages` branch is a copy of `app/`.
 
 Credits: [three.js](https://github.com/mrdoob/three.js) (MIT), [Fredoka](https://fonts.google.com/specimen/Fredoka) font

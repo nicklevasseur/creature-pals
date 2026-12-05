@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "look"; OUT.mkdir(ex
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT / "app"))); threading.Thread(target=srv.serve_forever, daemon=True).start()
-PALS = "possum giraffe gorilla otter sloth monkey chicken cow pigeon flamingo owl tarantula octopus fish axolotl crab lobster manta whale".split()
+PALS = "possum giraffe gorilla otter sloth monkey chicken cow pigeon flamingo owl tarantula octopus fish axolotl crab lobster manta whale lion".split()
 HATS = "party top crown bow flower cap".split()
 # aim the camera at the hat and the head under it, from a direction given in the pal's own axes
 AIM = """([dx, dy, dz]) => { const { P, hat, skull } = PLAY.peek(), b = new THREE.Box3().setFromObject(hat), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()).length();
